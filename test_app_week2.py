@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from app import AppError, Entry, Store, main, parse_amount, validate_range
+from app import AppError, Entry, SCHEMA_VERSION, Store, main, parse_amount, validate_range
 
 APP = str(Path(__file__).resolve().parent / "app.py")
 
@@ -313,7 +313,7 @@ def test_old_week1_file_still_loads_and_works(path):
     assert cli(path, "record", "--date", "2026-12-02", answers=["c", "s"]) == 0
     assert cli(path, "rename", "1", "Item Z") == 0
     data = stored(path)
-    assert data["version"] == 2 and data["next_id"] == 3
+    assert data["version"] == SCHEMA_VERSION and data["next_id"] == 3
     assert data["records"]["2026-12-01"]["entries"][0]["name"] == "Item Z"
 
 
@@ -338,7 +338,7 @@ def test_a_failed_save_does_not_damage_the_existing_file(path, monkeypatch):
     def boom(*a, **k):
         raise OSError("disk full")
 
-    monkeypatch.setattr("app.os.replace", boom)
+    monkeypatch.setattr("common.os.replace", boom)
     with pytest.raises(OSError):
         s.add_item("Item B")
     assert path.read_text() == before
